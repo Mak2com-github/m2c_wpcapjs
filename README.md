@@ -97,7 +97,7 @@ Le dernier argument désigne une copie locale de WordPress. Ce test utilise les 
 ### 1️⃣ Pré-requis
 
 - WordPress ≥ 6.0
-- PHP ≥ 8.0
+- PHP ≥ 8.1
 - Une instance **CapJS** accessible (ex. `https://capjs.domaine.com`)
 - Votre instance CapJS doit être fonctionnelle avant l'installation du plugin
 

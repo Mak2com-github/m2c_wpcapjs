@@ -1,7 +1,7 @@
 === CapJS Integration by Mak2com ===
 Contributors: mak2com
 Requires at least: 6.0
-Requires PHP: 8.0
+Requires PHP: 8.1
 Stable tag: 2.1.0
 
 Intègre le captcha CapJS (auto-hébergé) sur les formulaires WordPress : Ninja Forms, Contact Form 7 et WooCommerce.

@@ -226,6 +226,7 @@ $main=file_get_contents(dirname(__DIR__).'/m2c-wpcapjs.php'); $readme=str_replac
 preg_match('/^Version:\s*(\S+)/m',$main,$header_version); preg_match('/^Stable tag:\s*(\S+)/m',$readme,$stable_tag);
 check($header_version[1]===M2C_CAPJS_VERSION&&$stable_tag[1]===M2C_CAPJS_VERSION,'version identique : en-tête, constante et Stable tag du readme.txt (M2C Licences refuse sinon l’archive)');
 check(str_contains($readme,"== Changelog ==\n\n= ".M2C_CAPJS_VERSION.' ='),'journal des modifications du readme.txt à jour');
+check(1===preg_match('/^Requires PHP:\s*8\.1\s*$/m',$readme),'plancher PHP 8.1 dans le readme.txt');
 foreach(['pre_set_site_transient_update_plugins','plugins_api','upgrader_source_selection','upgrader_process_complete','load-update-core.php'] as $hook) check(!empty($hooks[$hook]),'crochet de mise à jour : '.$hook);
 check(m2c_capjs_update_url()==='https://licences.mak2com.fr/updates/','serveur de mises à jour par défaut');
 check(m2c_capjs_update_host()==='site.example.test','hôte transmis : minuscules, sans www ni chemin');
