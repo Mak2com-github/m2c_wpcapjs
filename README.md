@@ -119,6 +119,35 @@ Le dernier argument désigne une copie locale de WordPress. Ce test utilise les 
 
 ---
 
+## Données personnelles et RGPD
+
+**Ce que fait l'extension** : elle n'enregistre aucune donnée de visiteur sur le site. Elle affiche le widget, transmet le jeton à l'instance Cap (`POST {serveur}/{clé}/siteverify`) et accepte ou refuse la soumission.
+
+**Ce que fait l'instance Cap** (capd, hébergée par l'agence ou le client) : depuis capd **4.0.21**, la vérification d'un jeton enregistre l'**adresse IP, la localisation et le réseau du visiteur** (et non plus ceux du serveur du site). Depuis capd **4.0.20**, les événements sont **conservés sans limite de durée par défaut** ; seules les IP de plus de 60 jours sont raccourcies (/24 en IPv4, /48 en IPv6). Ces données sont des données personnelles : l'agence ou le client est responsable de leur durée de conservation et de leur information.
+
+### Réglages de l'instance avant toute montée en 4.x
+
+À faire dans le tableau de bord de l'instance (ou par variable d'environnement), puis à contrôler après chaque mise à jour de capd :
+
+| Sujet | Réglage capd | Valeur conseillée |
+|---|---|---|
+| Durée de conservation des événements | Paramètres > Analytique (`analytics.retentionDays`) | courte, par exemple **30 jours** (0 à 3650 ; ne pas laisser « sans limite ») |
+| Anonymisation des IP | `analytics.anonymizeDays` et `analytics.ipMode` | `truncate` (IP tronquée) ou `none` ; anonymiser tôt |
+| Journal des défis | `analytics.logChallenges` | désactivé si inutile |
+| Stockage des événements | variable `ANALYTICS` | `off` si les statistiques ne servent pas |
+| Télémétrie sortante (vérification quotidienne, « statistiques d'usage anonymes » envoyées à `updates.trycap.dev`, depuis 4.0.19) | variable `CAP_UPDATE_CHECK=false`, ou Paramètres > mises à jour (`updateCheck.enabled`) | **coupée** ; la variable verrouille le réglage |
+| Serveur MCP `/mcp` (OAuth, depuis 4.0.19) | pas d'interrupteur documenté : il exige une connexion | ne créer aucune clé d'API ni application connectée ; au besoin, bloquer `/mcp` au niveau du serveur web (nginx / Plesk) |
+
+Contrôles après réglage : une vérification de jeton de test, puis l'onglet Événements (IP tronquée ou absente) ; la sortie du conteneur ne doit plus citer « Checking trycap.dev ».
+
+### Texte d'information à reprendre (politique de confidentialité du site)
+
+> Nos formulaires sont protégés par un captcha auto-hébergé (Cap), sans service tiers. Lorsque vous validez le captcha, votre adresse IP, votre localisation approximative et votre réseau de connexion sont traités par notre serveur pour détecter les envois automatisés (intérêt légitime : sécurité des formulaires). Ces données sont conservées au maximum **[durée réglée, ex. 30 jours]**, avec adresse IP tronquée **[le cas échéant]**, et ne sont ni vendues ni transmises à des tiers. Vous pouvez exercer vos droits d'accès, de rectification et d'effacement auprès de **[contact du responsable]**.
+
+Adapter les passages entre crochets à la configuration réelle de l'instance ; le texte doit refléter la durée effectivement réglée.
+
+---
+
 ## 🎯 Utilisation
 
 ### Avec Ninja Forms
