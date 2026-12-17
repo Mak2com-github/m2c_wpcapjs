@@ -61,8 +61,28 @@ function m2c_capjs_enqueue_widget() {
 
 /**
  * Enqueue le template client pour Ninja Forms
+ *
+ * Le gabarit est imprimé dans wp_footer (comme les gabarits de Ninja Forms) et non au moment du rendu du formulaire :
+ * avec un thème de blocs, tout le HTML du modèle passe ensuite par wptexturize(), qui transformait les « && » du gabarit
+ * en « &#038;&#038; » ; le gabarit ne compilait plus et Ninja Forms n'affichait plus le formulaire.
  */
 add_action('nf_display_enqueue_scripts', function() {
+    static $planifie = false;
+    if ($planifie) {
+        return;
+    }
+    $planifie = true;
+    if (did_action('wp_footer')) {
+        m2c_capjs_nf_print_template();
+    } else {
+        add_action('wp_footer', 'm2c_capjs_nf_print_template', 5);
+    }
+}, 10);
+
+/**
+ * Gabarit client du champ CapJS et script de liaison pour Ninja Forms.
+ */
+function m2c_capjs_nf_print_template() {
     $site_key = get_option('m2c_capjs_site_key');
     $widget_strings = m2c_capjs_get_widget_strings();
     ?>
@@ -99,7 +119,7 @@ add_action('nf_display_enqueue_scripts', function() {
                 </div>
             </div>
 
-            <# if (data.errors && data.errors.length > 0) { #>
+            <# if (data.errors) { if (data.errors.length > 0) { #>
                 <div class="nf-error-wrap nf-error" style="margin-top:10px;">
                     <div class="nf-error-msg nf-error-field-errors">
                         <# data.errors.each(function(error) { #>
@@ -109,7 +129,7 @@ add_action('nf_display_enqueue_scripts', function() {
                         <# }); #>
                     </div>
                 </div>
-            <# } #>
+            <# } } #>
 
             <# if (data.description) { #>
                 <div class="nf-field-description">{{{ data.description }}}</div>
@@ -207,4 +227,4 @@ add_action('nf_display_enqueue_scripts', function() {
     });
     </script>
     <?php
-}, 10);
+}
