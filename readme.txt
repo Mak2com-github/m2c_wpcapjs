@@ -2,7 +2,7 @@
 Contributors: mak2com
 Requires at least: 6.0
 Requires PHP: 8.0
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 
 Intègre le captcha CapJS (auto-hébergé) sur les formulaires WordPress : Ninja Forms, Contact Form 7 et WooCommerce.
 
@@ -14,7 +14,12 @@ L'extension est fournie sous licence mak2com : la clé se génère sur licences.
 
 Le serveur de licences reçoit la clé, l'adresse du site et les versions de l'extension, de WordPress et de PHP, au plus une fois par semaine. Pour ne jamais le contacter pour les mises à jour : define( 'M2C_CAPJS_DISABLE_UPDATES', true ); dans wp-config.php.
 
+Données traitées par l'instance Cap : lors de la vérification d'un jeton, une instance Cap récente (capd 4.0.21 et suivantes) enregistre l'adresse IP, la localisation et le réseau du visiteur, et conserve ces événements selon sa propre configuration (par défaut sans limite de durée depuis capd 4.0.20). L'extension n'enregistre rien de tel sur le site. Consigne de réglage de l'instance et texte d'information RGPD : README.md, section « Données personnelles et RGPD ».
+
 == Changelog ==
+
+= 2.1.1 =
+* Documentation : section « Données personnelles et RGPD » (données traitées par l'instance Cap, durée de conservation à régler, texte d'information à reprendre, consigne de réglage de l'instance avant toute montée en capd 4.x). Aucun changement de code.
 
 = 2.1.0 =
 * Formulaires codés en dur (modèles du thème, blocs HTML, constructeurs de pages) : le shortcode [capjs_widget] affiche le widget CapJS dans le formulaire (même configuration, mêmes traductions WPML et mêmes scripts en pied de page que les autres intégrations), et la fonction m2c_capjs_verify_request() vérifie le jeton dans le traitement du formulaire. Comme ailleurs, sans configuration ou sans licence valide, le widget n'est pas affiché et la vérification réussit : le formulaire reste utilisable sans captcha.
