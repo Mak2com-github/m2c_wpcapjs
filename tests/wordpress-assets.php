@@ -26,6 +26,7 @@ function esc_url_raw($value) {return $value;}
 function esc_attr($value) {return htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8');}
 function trailingslashit($value) {return rtrim($value,'/').'/';}
 function __($value,...$args) {return $value;}
+function add_shortcode($tag,$callback) {}
 function wp_json_encode($value) {return json_encode($value);}
 function get_bloginfo($name) {return $name==='charset'?'UTF-8':'';}
 function _doing_it_wrong($name,$message,$version) {throw new Exception($name.': '.$message);}

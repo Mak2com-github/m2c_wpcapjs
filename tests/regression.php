@@ -11,7 +11,8 @@ $options = ['m2c_capjs_version'=>'1.4.1', 'm2c_capjs_server_url'=>'https://captc
 $locale = 'fr_FR'; $wpml_language = null; $remote_calls = 0; $remote_success = false; $count = 0;
 function add_action($name, $callback, $priority=10, $accepted=1) { global $hooks; $hooks[$name][$priority][] = [$callback,$accepted]; }
 function add_filter(...$args) { add_action(...$args); }
-function do_action($name, ...$args) { global $hooks; $list=$hooks[$name]??[]; ksort($list); foreach($list as $items) foreach($items as [$cb,$n]) $cb(...array_slice($args,0,$n)); }
+function did_action($name) { global $fired; return $fired[$name]??0; }
+function do_action($name, ...$args) { global $hooks,$fired; $fired[$name]=($fired[$name]??0)+1; $list=$hooks[$name]??[]; ksort($list); foreach($list as $items) foreach($items as [$cb,$n]) $cb(...array_slice($args,0,$n)); }
 function apply_filters($name, $value, ...$args) { global $hooks; $list=$hooks[$name]??[]; ksort($list); foreach($list as $items) foreach($items as [$cb,$n]) $value=$cb(...array_slice([$value,...$args],0,$n)); return $value; }
 function get_option($name,$default=false) { global $options; return $options[$name]??$default; }
 function update_option($name,$value) { global $options,$option_writes; $option_writes[]=$name; $options[$name]=$value; }
@@ -164,11 +165,19 @@ reset_assets();$field=new NF_Fields_CapJS();
 $settings=$field->localize_settings(['label_visibility'=>'invisible','label'=>'Test'],[]);
 check(array_keys($scripts)===['capjs-widget','capjs-custom'],'Ninja Forms charge le widget lors de la localisation du champ');
 check($settings['label']===''&&$settings['site_key']==='public-fixture','réglages Ninja Forms conservés');
-$template=capture(fn()=>do_action('nf_display_enqueue_scripts'));
+// Thème de blocs : tout le HTML du modèle passe par wptexturize(), qui encode les « & » situés dans ce qui ressemble à une
+// balise (« <# if (a && b) { #> »). Le gabarit doit donc sortir dans wp_footer, une fois, et sans « & » dans ses instructions.
+$inline=capture(function() { do_action('nf_display_enqueue_scripts'); do_action('nf_display_enqueue_scripts'); });
+check($inline==='','Ninja Forms : rien n’est imprimé pendant le rendu du formulaire (thèmes de blocs)');
+$template=capture(fn()=>do_action('wp_footer'));
+check(substr_count($template,'id="tmpl-nf-field-capjs"')===1,'Ninja Forms : gabarit imprimé une seule fois en pied de page, même avec deux formulaires');
+preg_match('#<script id="tmpl-nf-field-capjs"[^>]*>(.*?)</script>#s',$template,$nf_template); preg_match_all('/<#(.*?)#>/s',$nf_template[1],$nf_code);
+check(count($nf_code[1])>0&&!str_contains(implode('',$nf_code[1]),'&'),'Ninja Forms : aucune esperluette dans les instructions du gabarit');
+check(substr_count(implode('',$nf_code[1]),'{')===substr_count(implode('',$nf_code[1]),'}'),'Ninja Forms : accolades du gabarit équilibrées');
 check(str_contains($template,'data-cap-lang="es"'),'langue du template Ninja Forms');
 check(str_contains($template,'data-cap-i18n-solved-label="Verificación completada"'),'état validé traduit dans Ninja Forms');
 $translations['widget_human_label']='Soy "humano" <seguro>';
-$template=capture(fn()=>do_action('nf_display_enqueue_scripts'));
+$template=capture(fn()=>do_action('wp_footer'));
 check(str_contains($template,'Soy &quot;humano&quot; &lt;seguro&gt;'),'échappement des traductions dans Ninja Forms');
 $html=capture([$wc,'display_capjs_login']);
 check(str_contains($html,'Soy &quot;humano&quot; &lt;seguro&gt;'),'échappement des traductions dans WooCommerce');

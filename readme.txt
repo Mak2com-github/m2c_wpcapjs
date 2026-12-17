@@ -2,7 +2,7 @@
 Contributors: mak2com
 Requires at least: 6.0
 Requires PHP: 8.0
-Stable tag: 2.1.1
+Stable tag: 2.1.2
 
 Intègre le captcha CapJS (auto-hébergé) sur les formulaires WordPress : Ninja Forms, Contact Form 7 et WooCommerce.
 
@@ -17,6 +17,9 @@ Le serveur de licences reçoit la clé, l'adresse du site et les versions de l'e
 Données traitées par l'instance Cap : lors de la vérification d'un jeton, une instance Cap récente (capd 4.0.21 et suivantes) enregistre l'adresse IP, la localisation et le réseau du visiteur, et conserve ces événements selon sa propre configuration (par défaut sans limite de durée depuis capd 4.0.20). L'extension n'enregistre rien de tel sur le site. Consigne de réglage de l'instance et texte d'information RGPD : README.md, section « Données personnelles et RGPD ».
 
 == Changelog ==
+
+= 2.1.2 =
+* Correctif Ninja Forms : avec un thème de blocs (FSE), un formulaire contenant le champ CapJS ne s'affichait plus du tout (« SyntaxError: Invalid or unexpected token » dans la console). WordPress transformait les « && » du gabarit du champ en « &#038;&#038; ». Le gabarit est désormais imprimé en pied de page, comme ceux de Ninja Forms, et une seule fois par page.
 
 = 2.1.1 =
 * Documentation : section « Données personnelles et RGPD » (données traitées par l'instance Cap, durée de conservation à régler, texte d'information à reprendre, consigne de réglage de l'instance avant toute montée en capd 4.x). Aucun changement de code.
