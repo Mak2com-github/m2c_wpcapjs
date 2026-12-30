@@ -41,7 +41,9 @@ class M2C_WooCommerce_CapJS {
         // Ajouter le widget CapJS aux formulaires avec méthodes spécifiques
         add_action('woocommerce_register_form', array($this, 'display_capjs_register'), 10);
         add_action('woocommerce_login_form', array($this, 'display_capjs_login'), 10);
-        add_action('woocommerce_review_before_comment_form', array($this, 'display_capjs_review'), 10);
+        // Avis : filtre de comment_form(), commun au gabarit classique, au bloc « formulaire d'avis » et au bloc de commentaires,
+        // appelé une fois pour les visiteurs comme pour les connectés, juste avant le bouton d'envoi.
+        add_filter('comment_form_submit_field', array($this, 'add_capjs_to_review_form'), 10, 1);
         add_action('woocommerce_after_checkout_billing_form', array($this, 'display_capjs_checkout'), 10);
 
         // Validation côté serveur
@@ -168,6 +170,24 @@ class M2C_WooCommerce_CapJS {
     }
 
     /**
+     * Ajouter le widget CapJS avant le bouton d'envoi du formulaire d'avis, sur les produits seulement
+     */
+    public function add_capjs_to_review_form($submit_field) {
+        // Produit visé par le formulaire : le champ caché que validate_capjs_review() contrôlera à l'envoi. À défaut, le contenu courant.
+        $post_id = preg_match('/<input\b(?=[^>]*\bname=["\']comment_post_ID["\'])[^>]*\bvalue=["\'](\d+)["\']/i', (string) $submit_field, $match)
+            ? (int) $match[1]
+            : get_the_ID();
+
+        if (!$post_id || get_post_type($post_id) !== 'product') {
+            return $submit_field;
+        }
+
+        ob_start();
+        $this->display_capjs_review();
+        return ob_get_clean() . $submit_field;
+    }
+
+    /**
      * Afficher le widget CapJS sur les avis produits
      */
     public function display_capjs_review() {
@@ -266,12 +286,19 @@ class M2C_WooCommerce_CapJS {
      * Valider le captcha lors de la soumission d'un avis produit
      */
     public function validate_capjs_review($commentdata) {
-        // Ne valider que pour les avis produits WooCommerce
-        if (!isset($_POST['comment_post_ID']) || get_post_type($_POST['comment_post_ID']) !== 'product') {
+        // Ne valider que pour les avis produits envoyés par un formulaire de commentaire
+        $post_id = isset($commentdata['comment_post_ID']) ? (int) $commentdata['comment_post_ID'] : 0;
+        if (!isset($_POST['comment_post_ID']) || !$post_id || get_post_type($post_id) !== 'product') {
             return $commentdata;
         }
 
         if (!$this->is_active() || !$this->is_reviews_protected()) {
+            return $commentdata;
+        }
+
+        // Avis et réponses publiés depuis l'administration : aucun widget n'y est affiché. is_admin() est aussi vrai pour
+        // un visiteur qui appelle admin-ajax.php, d'où le contrôle du droit de modifier le produit.
+        if (is_admin() && current_user_can('edit_post', $post_id)) {
             return $commentdata;
         }
 

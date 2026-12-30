@@ -40,6 +40,11 @@ function is_wp_error($value) { return $value instanceof WP_Error; }
 function wp_remote_retrieve_response_code($value) { return $value['response']['code']; }
 function wp_remote_retrieve_body($value) { return $value['body']; }
 function is_user_logged_in() { return false; }
+function is_admin() { global $in_admin; return $in_admin??false; }
+function get_post_type($id) { global $post_types; return $post_types[(int)$id]??false; }
+function get_the_ID() { global $current_post_id; return $current_post_id??false; }
+class FixtureDie extends Exception {}
+function wp_die($message='',$title='',$args=[]) { throw new FixtureDie($message,$args['response']??500); }
 function check($condition,$label) { global $count; if (!$condition) throw new Exception('ÉCHEC : '.$label); $count++; }
 function reset_assets() { global $scripts,$styles; $scripts=$styles=[]; }
 function capture($callback) { ob_start(); $callback(); return ob_get_clean(); }
@@ -88,7 +93,7 @@ function delete_transient($name) { return true; }
 function set_transient($name,$value,$expiration=0) { return true; }
 function sanitize_key($key) { return preg_replace('/[^a-z0-9_\\-]/','',strtolower($key)); }
 function wp_unslash($value) { return $value; }
-function current_user_can($capability) { return true; }
+function current_user_can($capability,...$args) { global $user_can; return $user_can??true; }
 class FixtureFilesystem { public $moves=[]; public $ok=true; function move($from,$to,$overwrite=false) { $this->moves[]=[$from,$to,$overwrite]; return $this->ok; } }
 
 add_action('wpml_register_single_string',function($context,$name,$value) use (&$registered_strings) {$registered_strings[$name]=[$context,$value];},10,3);
@@ -228,6 +233,28 @@ $remote_success=true;check($field->validate(['value'=>'fixture'],[])===false,'Ni
 $_POST=[];$errors=$wc->validate_capjs_registration(new WP_Error(),'','');check(isset($errors->errors['capjs_error']),'WooCommerce rejette un token absent');
 $_POST=['capjs_wc_token'=>'fixture'];$remote_success=false;$errors=$wc->validate_capjs_registration(new WP_Error(),'','');check(isset($errors->errors['capjs_error']),'WooCommerce rejette un token invalide');
 $remote_success=true;$errors=$wc->validate_capjs_registration(new WP_Error(),'','');check($errors->errors===[],'WooCommerce accepte un token validé');
+
+// Avis produits (2.1.4) : le widget était accroché à woocommerce_review_before_comment_form, crochet absent de WooCommerce, alors que
+// le jeton était exigé : tout avis était refusé. Ici, le formulaire passe par le vrai filtre de comment_form() et l'envoi par preprocess_comment.
+$post_types=[7=>'product',8=>'post']; $current_post_id=8; $user_can=false; $in_admin=false;
+$submit=fn($id)=>'<p class="form-submit"><input name="submit" type="submit" id="submit" class="submit" value="Envoyer" /> '."<input type='hidden' name='comment_post_ID' value='$id' id='comment_post_ID' />\n<input type='hidden' name='comment_parent' id='comment_parent' value='0' />\n</p>";
+$review=function($id,$post) { $_POST=['comment_post_ID'=>(string)$id]+$post; try { return apply_filters('preprocess_comment',['comment_post_ID'=>$id,'comment_content'=>'Avis']); } catch (FixtureDie $e) { return $e->getCode(); } };
+check(empty($hooks['woocommerce_review_before_comment_form']),'avis : crochet inexistant dans WooCommerce abandonné');
+$options['m2c_capjs_woocommerce_reviews']=true; reset_assets(); $html=apply_filters('comment_form_submit_field',$submit(7),[]);
+check(substr_count($html,'<cap-widget')===1&&str_contains($html,'name="capjs_wc_token"')&&strpos($html,'<cap-widget')<strpos($html,'type="submit"')&&str_ends_with($html,$submit(7)),'avis : widget et champ du jeton avant le bouton, bouton inchangé');
+check(isset($scripts['capjs-widget'],$scripts['capjs-woocommerce'])&&$scripts['capjs-woocommerce']['footer']===true,'avis : scripts du widget et du jeton chargés en pied de page');
+reset_assets(); check(apply_filters('comment_form_submit_field',$submit(8),[])===$submit(8)&&$scripts===[],'commentaire d’un article : ni widget ni script');
+$current_post_id=7; check(str_contains(apply_filters('comment_form_submit_field','<button>Envoyer</button>',[]),'<cap-widget'),'avis : produit courant à défaut du champ caché');
+check(!str_contains(apply_filters('comment_form_submit_field',$submit(8),[]),'<cap-widget'),'formulaire d’un article affiché sur un produit : pas de widget'); $current_post_id=8;
+$before=$remote_calls; check($review(7,[])===403&&$remote_calls===$before,'avis sans jeton refusé sans appel au serveur');
+$remote_success=false; check($review(7,['capjs_wc_token'=>'fixture'])===403,'avis avec jeton invalide refusé');
+$remote_success=true; check(is_array($review(7,['capjs_wc_token'=>'fixture'])),'avis avec jeton validé accepté');
+check(is_array($review(8,[])),'commentaire d’un article : aucun jeton exigé');
+$user_can=true; check($review(7,[])===403,'avis d’un administrateur depuis la fiche produit : jeton exigé, le widget y est affiché');
+$in_admin=true; check(is_array($review(7,[])),'réponse publiée depuis l’administration acceptée sans jeton');
+$user_can=false; check($review(7,[])===403,'admin-ajax.php sans le droit de modifier le produit : jeton exigé'); $in_admin=false;
+$options['m2c_capjs_woocommerce_reviews']=false; reset_assets(); check(apply_filters('comment_form_submit_field',$submit(7),[])===$submit(7)&&$scripts===[]&&is_array($review(7,[])),'option « Avis produits » décochée : ni widget ni contrôle');
+$user_can=null; $_POST=[]; $remote_calls=0;
 
 // Mises à jour depuis M2C Licences : sans clé de licence, réponses simulées, aucun accès réseau.
 $main=file_get_contents(dirname(__DIR__).'/m2c-wpcapjs.php'); $readme=str_replace("\r\n","\n",file_get_contents(dirname(__DIR__).'/readme.txt')); // copie de travail Windows en CRLF, archive Git en LF
