@@ -3,7 +3,7 @@ Contributors: mak2com
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.1.3
+Stable tag: 2.1.4
 
 Intègre le captcha CapJS (auto-hébergé) sur les formulaires WordPress : Ninja Forms, Contact Form 7 et WooCommerce.
 
@@ -18,6 +18,10 @@ Le serveur de licences reçoit la clé, l'adresse du site et les versions de l'e
 Données traitées par l'instance Cap : lors de la vérification d'un jeton, une instance Cap récente (capd 4.0.21 et suivantes) enregistre l'adresse IP, la localisation et le réseau du visiteur, et conserve ces événements selon sa propre configuration (par défaut sans limite de durée depuis capd 4.0.20). L'extension n'enregistre rien de tel sur le site. Consigne de réglage de l'instance et texte d'information RGPD : README.md, section « Données personnelles et RGPD ».
 
 == Changelog ==
+
+= 2.1.4 =
+* Correctif WooCommerce : avec l'option « Avis produits » cochée, le captcha n'était jamais affiché et tous les avis étaient refusés (« Veuillez valider le captcha »). Le widget s'affiche désormais juste avant le bouton d'envoi du formulaire d'avis, pour les visiteurs comme pour les clients connectés, avec un thème classique ou un thème de blocs, et seulement sur les produits.
+* Les réponses aux avis publiées depuis l'administration ne sont plus bloquées par le captcha.
 
 = 2.1.3 =
 * Compatibilité vérifiée avec WordPress 7.2, désormais indiquée dans la fiche de mise à jour. Aucun changement de fonctionnement.

@@ -280,9 +280,11 @@ Pour tester l'intégration WooCommerce :
    - Vérifier la compatibilité avec les mises à jour AJAX
 
 4. **Formulaire d'avis produit** :
-   - Se connecter et aller sur une page produit
-   - Vérifier que le widget s'affiche dans le formulaire d'avis
-   - Tester la validation
+   - Cocher **Avis produits** dans **Réglages → CapJS**, puis aller sur une page produit, déconnecté puis connecté
+   - Vérifier que le widget s'affiche juste avant le bouton d'envoi du formulaire d'avis (et pas sur un article)
+   - Envoyer un avis sans valider → Doit échouer (erreur 403)
+   - Valider le captcha et envoyer → Doit réussir
+   - Répondre à un avis depuis **Produits → Avis** → Doit réussir sans captcha
 
 ---
 
@@ -324,7 +326,7 @@ Pour tester l'intégration WooCommerce :
 - Filtres de validation pour chaque type de formulaire :
   - `woocommerce_registration_errors` pour l'inscription
   - `woocommerce_process_login_errors` pour la connexion
-  - `preprocess_comment` pour les avis produits
+  - `preprocess_comment` pour les avis produits (sauf réponses publiées depuis l'administration) ; le widget est ajouté par le filtre `comment_form_submit_field`
   - `woocommerce_after_checkout_validation` pour le checkout
 - Le token `capjs_wc_token` est extrait des données POST
 - Une requête est envoyée au serveur CapJS pour valider le token
