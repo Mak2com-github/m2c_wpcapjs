@@ -1,6 +1,7 @@
 === CapJS Integration by Mak2com ===
 Contributors: mak2com
 Requires at least: 6.0
+Tested up to: 7.2
 Requires PHP: 8.0
 Stable tag: 2.1.4
 
@@ -21,6 +22,9 @@ Données traitées par l'instance Cap : lors de la vérification d'un jeton, une
 = 2.1.4 =
 * Correctif WooCommerce : avec l'option « Avis produits » cochée, le captcha n'était jamais affiché et tous les avis étaient refusés (« Veuillez valider le captcha »). Le widget s'affiche désormais juste avant le bouton d'envoi du formulaire d'avis, pour les visiteurs comme pour les clients connectés, avec un thème classique ou un thème de blocs, et seulement sur les produits.
 * Les réponses aux avis publiées depuis l'administration ne sont plus bloquées par le captcha.
+
+= 2.1.3 =
+* Compatibilité vérifiée avec WordPress 7.2, désormais indiquée dans la fiche de mise à jour. Aucun changement de fonctionnement.
 
 = 2.1.2 =
 * Correctif Ninja Forms : avec un thème de blocs (FSE), un formulaire contenant le champ CapJS ne s'affichait plus du tout (« SyntaxError: Invalid or unexpected token » dans la console). WordPress transformait les « && » du gabarit du champ en « &#038;&#038; ». Le gabarit est désormais imprimé en pied de page, comme ceux de Ninja Forms, et une seule fois par page.
